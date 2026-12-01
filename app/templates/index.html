@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Auto-Healing | DevOps Dashboard</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: #0f172a;
+            color: #f8fafc;
+            padding: 30px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: auto;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 35px;
+        }
+
+        h1 {
+            font-size: 30px;
+            margin-bottom: 8px;
+        }
+
+        header p {
+            color: #94a3b8;
+            font-size: 16px;
+        }
+
+        .connection {
+            background: #14532d;
+            color: #4ade80;
+            padding: 12px 20px;
+            border-radius: 25px;
+            font-size: 14px;
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 22px;
+        }
+
+        .card {
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 15px;
+            padding: 25px;
+        }
+
+        .card h2 {
+            color: #94a3b8;
+            font-size: 18px;
+            margin-bottom: 20px;
+        }
+
+        .status {
+            font-size: 29px;
+            font-weight: bold;
+            margin-bottom: 10px;
+        }
+
+        .healthy {
+            color: #4ade80;
+        }
+
+        .unhealthy {
+            color: #f87171;
+        }
+
+        .unknown {
+            color: #facc15;
+        }
+
+        .description {
+            color: #94a3b8;
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .full-width {
+            grid-column: 1 / -1;
+        }
+
+        .system-info p {
+            color: #94a3b8;
+            margin: 12px 0;
+            line-height: 1.5;
+        }
+
+        button {
+            background: #2563eb;
+            color: white;
+            border: none;
+            padding: 12px 22px;
+            border-radius: 7px;
+            cursor: pointer;
+            font-size: 15px;
+            margin-top: 15px;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .logs {
+            background: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 9px;
+            padding: 18px;
+            max-height: 300px;
+            overflow-y: auto;
+            color: #cbd5e1;
+            font-family: Consolas, monospace;
+            font-size: 13px;
+            line-height: 1.8;
+            white-space: pre-wrap;
+            overflow-wrap: anywhere;
+        }
+
+        .footer {
+            text-align: center;
+            color: #64748b;
+            margin-top: 30px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 700px) {
+            body {
+                padding: 18px;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .full-width {
+                grid-column: auto;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="container">
+
+        <header>
+            <div>
+                <h1>Auto-Healing Dashboard</h1>
+                <p>DevOps Application Monitoring System</p>
+            </div>
+
+            <div class="connection" id="connection">
+                CONNECTING...
+            </div>
+        </header>
+
+        <div class="dashboard-grid">
+
+            <!-- Docker Container -->
+            <div class="card">
+                <h2>Docker Container</h2>
+
+                <div class="status unknown" id="containerStatus">
+                    CHECKING...
+                </div>
+
+                <p class="description">
+                    Container: auto-healing-container
+                </p>
+            </div>
+
+            <!-- Application Health -->
+            <div class="card">
+                <h2>Application Health</h2>
+
+                <div class="status unknown" id="healthStatus">
+                    CHECKING...
+                </div>
+
+                <p class="description">
+                    Flask Health Monitoring
+                </p>
+            </div>
+
+            <!-- Monitoring Engine -->
+            <!-- Monitoring Engine -->
+            <div class="card">
+                <h2>Monitoring Engine</h2>
+
+                <div class="status unknown" id="monitoringStatus">
+                    CHECKING...
+                </div>
+
+                <p class="description">
+                    Python Auto-Healer process status
+                </p>
+            </div>
+            <!-- Last Updated -->
+            <div class="card">
+                <h2>Last Updated</h2>
+
+                <div class="status" id="lastUpdated">
+                    --
+                </div>
+
+                <p class="description">
+                    Latest dashboard refresh
+                </p>
+            </div>
+
+            <!-- System Information -->
+            <div class="card full-width system-info">
+                <h2>System Information</h2>
+
+                <p>Application: Auto-Healing Web Application</p>
+                <p>Technology: Python Flask</p>
+                <p>Container Platform: Docker</p>
+                <p>Monitoring Interval: 10 Seconds</p>
+                <p>Application Port: 5000</p>
+                <p>Dashboard Port: 5001</p>
+
+                <button onclick="refreshDashboard()">
+                    Refresh Status
+                </button>
+            </div>
+
+            <!-- Recovery Logs -->
+            <div class="card full-width">
+                <h2>Recovery Logs</h2>
+
+                <pre class="logs" id="recoveryLogs">Loading recovery logs...</pre>
+
+                <button onclick="loadLogs()">
+                    Refresh Logs
+                </button>
+            </div>
+
+        </div>
+
+        <div class="footer">
+            Auto-Healing Web Application | DevOps Project
+        </div>
+
+    </div>
+
+    <script>
+
+        async function loadStatus() {
+
+            const connection = document.getElementById("connection");
+            const container = document.getElementById("containerStatus");
+            const health = document.getElementById("healthStatus");
+            const updated = document.getElementById("lastUpdated");
+            const monitoring = document.getElementById("monitoringStatus");
+
+            try {
+
+                const response = await fetch("/api/status");
+
+                if (!response.ok) {
+                    throw new Error("Server unavailable");
+                }
+
+                const data = await response.json();
+
+                connection.textContent = "CONNECTED";
+
+                container.textContent = data.container;
+                health.textContent = data.health;
+
+                monitoring.textContent = data.monitoring;
+
+                monitoring.className = "status " +
+                    (data.monitoring === "RUNNING" ? "healthy" : "unhealthy");
+
+                container.className = "status " +
+                    (data.container === "RUNNING" ? "healthy" : "unhealthy");
+
+                health.className = "status " +
+                    (data.health === "HEALTHY" ? "healthy" : "unhealthy");
+
+                updated.textContent = new Date().toLocaleTimeString();
+
+            } catch (error) {
+
+                connection.textContent = "DISCONNECTED";
+
+                container.textContent = "UNKNOWN";
+                health.textContent = "UNAVAILABLE";
+
+                container.className = "status unhealthy";
+                health.className = "status unhealthy";
+
+                updated.textContent = "Update failed";
+            }
+        }
+
+
+        async function loadLogs() {
+
+            const logsElement = document.getElementById("recoveryLogs");
+
+            try {
+
+                const response = await fetch("/api/logs");
+
+                if (!response.ok) {
+                    throw new Error("Unable to fetch logs");
+                }
+
+                const data = await response.json();
+
+                if (data.logs && data.logs.length > 0) {
+
+                    logsElement.textContent = data.logs.join("");
+
+                } else {
+
+                    logsElement.textContent = "No recovery logs available.";
+
+                }
+
+            } catch (error) {
+
+                logsElement.textContent =
+                    "Unable to load recovery logs.";
+
+            }
+        }
+
+
+        async function refreshDashboard() {
+
+            await loadStatus();
+            await loadLogs();
+
+        }
+
+
+        // Initial dashboard loading
+        refreshDashboard();
+
+        // Automatic refresh every 10 seconds
+        setInterval(refreshDashboard, 10000);
+
+    </script>
+
+</body>
+
+</html>

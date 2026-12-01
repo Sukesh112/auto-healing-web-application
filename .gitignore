@@ -1,0 +1,21 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+.env
+
+# Docker
+*.log
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+*.pem
+
+# Secrets
+.aws/
+*.bak
+ansible/*_backup.yml
+app/*_backup.py

@@ -1,0 +1,44 @@
+
+---
+- name: Advanced Auto Healing Recovery
+  hosts: local
+  become: false
+
+  tasks:
+    - name: Check Docker container status
+      command: docker inspect -f '{{ "{{" }}.State.Status{{ "}}" }}' auto-healing-container
+      register: container_status
+      changed_when: false
+
+    - name: Start container if stopped
+      command: docker start auto-healing-container
+      when: container_status.stdout != "running"
+
+    - name: Wait for application health
+      uri:
+        url: http://localhost:5000/health
+        method: GET
+        status_code: 200
+      register: health_check
+      retries: 3
+      delay: 3
+      until: health_check.status | default(0) == 200
+      failed_when: false
+
+    - name: Restart container if application is unhealthy
+      command: docker restart auto-healing-container
+      when: health_check.status | default(0) != 200
+
+    - name: Verify application recovery
+      uri:
+        url: http://localhost:5000/health
+        method: GET
+        status_code: 200
+      register: recovery_check
+      retries: 5
+      delay: 3
+      until: recovery_check.status | default(0) == 200
+
+    - name: Display final recovery status
+      debug:
+        msg: "Auto-Healing completed. Application is healthy!"
